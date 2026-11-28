@@ -24,7 +24,7 @@
 ## Otwarte / do decyzji
 - [Pracownicy sklepu: kroki 1-2 WDROŻONE](plan-shop-employees.md) — krok 3 w toku. **Cherry-pick do Magellana jeszcze NIE zrobiony.**
 - [Sklep demo Aracaffee — USUNIĘTY 02.11](demo-shop-aracaffee.md) — sklep 20 i konto 22 skasowane z Kramio bez śladu; klient jest teraz w instalacji dedykowanej.
-- [Aracaffee — sklep dedykowany](plan-aracaffee-dedicated.md) — sklep stoi; formularz, banery, zdjęcia już też w Kramio. **Program Tekawa KOMPLETNY (`9f7e6dd`, `41b05cf`, `cb46737`, `cc3fc26`).** (metoda płatności dla klientów z fiszką, kurier gratis, NIP z kartoteki). Na koniec: bramka płatności, `SEO_INDEXING=true` na domenie klienta.
+- [Aracaffee — sklep dedykowany](plan-aracaffee-dedicated.md) — sklep stoi; formularz, banery, zdjęcia już też w Kramio. **Program Tekawa KOMPLETNY (`9f7e6dd`…`cc3fc26`).** Zostało: bramka płatności (klucze klienta). (metoda płatności dla klientów z fiszką, kurier gratis, NIP z kartoteki). Na koniec: bramka płatności, `SEO_INDEXING=true` na domenie klienta.
 - [Magellan Bay — osobny projekt](plan-magellan-bay-separate-project.md) — **oferta 6 000 zł wysłana 01.09, czekamy.** NIE część roadmapy Kramio.
 - [OTWARTE: limit 250 procesów](open-hosting-process-limit.md) — **w trakcie pracy testy FILTROWANE**, pełna suita raz przed commitem.
 - [KIERUNEK: NOWY SERWER](plan-dev-environment.md) — przeprowadzka planowana, termin nieustalony.
@@ -124,6 +124,7 @@
 - [Shipping aggregator](shipping-aggregator-idea.md) — **ZAMKNIĘTE: Furgonetka WYPADA.**
 
 ## Handoffy (najnowsze u góry)
+- [11-28 Program Tekawa kompletny + poprawki we wszystkich instalacjach](handoff-2026-11-28.md) — Aracaffee 2162, Kramio 2088, Magellan 2193. **Z listy Aracaffee została tylko bramka płatności.** Awaria MariaDB hostingu 20:45–20:49 (nie nasza).
 - [11-23 Przelewy24 — od rozeznania do E2E](handoff-2026-11-23.md) — 1950→2079. **Wiele bramek naraz; teksty sprzedażowe bez nazw operatorów.** Oficjalny YAML P24 ujawnił whitelistę IP (przeprowadzka!). Pint 2× ruszył cudzy kod.
 - [11-02 Aracaffee + 3 funkcje WDROŻONE w Kramio](handoff-2026-11-02.md) — formularz/banery/zdjęcia w stronach + teksty + dokumenty v5 (`500459e`). **Sprzedawcy akceptują v5.** Lekcje: ustalenia > własne pomysły; worktree z cudzym `vendor/` testuje produkcję.
 - [10-07 punkty za zakupy — od szkicu do startu](handoff-2026-10-07.md) — 1852→1950. **Temat zamknięty (z własną liczbą punktów w koszyku); wszystkie sklepy na Kramie, więc punkty realnie tylko w Lemoniadach. `confirm()` w panelu zakazany; mail nie może zależeć od punktów.**
