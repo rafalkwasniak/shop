@@ -66,7 +66,8 @@ class OrderMailer
             'outro_lines' => [
                 $order->isAwaitingOnlinePayment()
                     ? 'Jeśli zamówienie nie zostało jeszcze opłacone, dokończ płatność przyciskiem powyżej — możesz to zrobić także później, link nie wygasa.'
-                    : 'O kolejnych krokach (przygotowanie, gotowość do odbioru) poinformujemy Cię osobnym e-mailem.',
+                    // Kroki zależą od dostawy: „gotowość do odbioru” przy kurierze myliła.
+                    : 'O kolejnych krokach ('.($order->delivery_method?->isShipped() ? 'przygotowanie, wysyłka' : 'przygotowanie, gotowość do odbioru').') poinformujemy Cię osobnym e-mailem.',
             ],
         ]);
     }
