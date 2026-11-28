@@ -24,7 +24,7 @@
 ## Otwarte / do decyzji
 - [Pracownicy sklepu: kroki 1-2 WDROŻONE](plan-shop-employees.md) — krok 3 w toku. **Cherry-pick do Magellana jeszcze NIE zrobiony.**
 - [Sklep demo Aracaffee — USUNIĘTY 02.11](demo-shop-aracaffee.md) — sklep 20 i konto 22 skasowane z Kramio bez śladu; klient jest teraz w instalacji dedykowanej.
-- [Aracaffee — sklep dedykowany](plan-aracaffee-dedicated.md) — sklep stoi; formularz, banery, zdjęcia już też w Kramio. **Program Tekawa KOMPLETNY (`9f7e6dd`, `41b05cf`, `cb46737`, `cc3fc26`).** Do Kramio: poprawka maila „gotowość do odbioru” przy wysyłce (metoda płatności dla klientów z fiszką, kurier gratis, NIP z kartoteki). Na koniec: bramka płatności, `SEO_INDEXING=true` na domenie klienta.
+- [Aracaffee — sklep dedykowany](plan-aracaffee-dedicated.md) — sklep stoi; formularz, banery, zdjęcia już też w Kramio. **Program Tekawa KOMPLETNY (`9f7e6dd`, `41b05cf`, `cb46737`, `cc3fc26`).** (metoda płatności dla klientów z fiszką, kurier gratis, NIP z kartoteki). Na koniec: bramka płatności, `SEO_INDEXING=true` na domenie klienta.
 - [Magellan Bay — osobny projekt](plan-magellan-bay-separate-project.md) — **oferta 6 000 zł wysłana 01.09, czekamy.** NIE część roadmapy Kramio.
 - [OTWARTE: limit 250 procesów](open-hosting-process-limit.md) — **w trakcie pracy testy FILTROWANE**, pełna suita raz przed commitem.
 - [KIERUNEK: NOWY SERWER](plan-dev-environment.md) — przeprowadzka planowana, termin nieustalony.
