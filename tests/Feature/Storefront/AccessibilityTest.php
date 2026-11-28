@@ -36,7 +36,7 @@ class AccessibilityTest extends TestCase
         $this->get($this->host($shop))
             ->assertOk()
             ->assertSee('<a href="#tresc" class="st-skip">Przejdź do treści</a>', escape: false)
-            ->assertSee('<div id="tresc" tabindex="-1">', escape: false);
+            ->assertSee('<div id="tresc" tabindex="-1" class="flex-1">', escape: false);
     }
 
     public function test_gallery_thumbnails_announce_what_they_do(): void

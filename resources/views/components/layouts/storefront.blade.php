@@ -271,7 +271,10 @@
     @stack('head')
 </head>
 
-<body class="min-h-full font-sans antialiased">
+{{-- Kolumna na co najmniej wysokość okna + `flex-1` na treści (niżej) = stopka
+     przyklejona do dołu, gdy treści jest mało (logowanie, „nie pamiętam hasła”);
+     przy długiej treści stopka po prostu jedzie za nią. --}}
+<body class="flex min-h-screen flex-col font-sans antialiased">
     {{-- Pierwszy element w kolejności Tab — inaczej klawiatura musi przejść całe
          menu na każdej podstronie, zanim dotrze do oferty. --}}
     <a href="#tresc" class="st-skip">Przejdź do treści</a>
@@ -388,7 +391,7 @@
 
     {{-- Cel skip linku. `tabindex="-1"` sprawia, że po kliknięciu fokus faktycznie
          przeskakuje tutaj, a nie tylko przewija się widok. --}}
-    <div id="tresc" tabindex="-1">
+    <div id="tresc" tabindex="-1" class="flex-1">
         {{ $slot }}
     </div>
 
