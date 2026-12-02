@@ -76,6 +76,7 @@
 - [Factory na produkcji = konto z hasłem `password`](gotcha-factory-on-production-db.md) — INCYDENT 16.08, zabezpieczone Warstwą 7.
 - [Artisan::call() z WWW = exec() zablokowany](gotcha-artisan-call-from-web-exec-sandbox.md) — INCYDENT 03.10. **Testy tego NIE łapią**; logika komendy → usługa.
 - [Tailwind: klasa musi być w buildzie](tailwind-classes-must-exist-in-build.md) — grepuj `public/build/assets/*.css`.
+- [Tryb dedykowany: kolizje tras centrali i sklepu](gotcha-dedicated-mode-route-collisions.md) — INCYDENT 02.12: aktywacja klienta trafiała do sprzedawcy. **Trasy sprzedawcy → `$panelPrefix`.**
 - [route()/url() na subdomenie](gotcha-route-helpers-on-subdomain.md) — używaj `Central::url()`.
 - [Livewire: ostrzejsza sygnatura = fatal](livewire-override-signature-fatal.md) — kopiuj sygnatury znak w znak.
 - [normalize() → typowana właściwość Livewire](gotcha-nullable-normalize-into-typed-livewire-property.md) — null = TypeError PRZED validate(). **Zawsze `?? $this->pole`. Trafione 2×.**
