@@ -5,7 +5,9 @@ namespace App\Console\Commands;
 use App\Models\PlatformSetting;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Sleep;
 use RuntimeException;
 
 /**
@@ -54,6 +56,7 @@ class BackupRun extends Command
         $archive = $path.'/kramio-'.$stamp.'.tar.gz';
 
         $this->prepareDirectory($path);
+        $this->sweepStaleWorkspaces($path);
         $this->prepareDirectory($workspace);
 
         try {
@@ -190,17 +193,56 @@ class BackupRun extends Command
         return $removed;
     }
 
+    /**
+     * Resztki po biegach, którym nie udało się zdjąć katalogu roboczego (patrz
+     * `removeDirectory`). Sprzątamy je na starcie, a nie dopiero przy następnym
+     * błędzie, żeby nie zbierały się z każdym biegiem.
+     */
+    private function sweepStaleWorkspaces(string $path): void
+    {
+        foreach (glob($path.'/.tmp-*', GLOB_ONLYDIR) ?: [] as $directory) {
+            $this->removeDirectory($directory);
+        }
+    }
+
+    /**
+     * Katalog kopii stoi na NFS (od 12.12.2026 `backups/` to udział sieciowy
+     * hostingu). Na NFS skasowanie pliku, który jądro jeszcze trzyma otwarty,
+     * zamienia go na ukryty `.nfsXXXX`, który znika sam po chwili. Stąd:
+     *
+     *  - `scandir`, nie `glob('*')`, bo glob pomija pliki z kropką;
+     *  - kilka prób `rmdir` w odstępach, zanim uznamy, że się nie da;
+     *  - niepowodzenie to OSTRZEŻENIE, nie wyjątek. Zrzut bazy i `mysql.cnf`
+     *    są w tym momencie już skasowane, a pusty katalog nikomu nie szkodzi.
+     *    Wyjątek stąd przerywał gotową kopię: archiwum leżało na dysku, ale
+     *    bez praw 600, bez daty dla strażnika i bez retencji.
+     */
     private function removeDirectory(string $directory): void
     {
-        foreach (glob($directory.'/*') ?: [] as $file) {
-            if (is_file($file)) {
-                unlink($file);
+        for ($attempt = 1; $attempt <= 10; $attempt++) {
+            if (! is_dir($directory)) {
+                return;
             }
+
+            foreach (array_diff(scandir($directory) ?: [], ['.', '..']) as $entry) {
+                if (is_file($directory.'/'.$entry) || is_link($directory.'/'.$entry)) {
+                    // `.nfsXXXX` otwartego pliku daje EBUSY — to oczekiwane,
+                    // zniknie sam, a kolejna próba go już nie zastanie.
+                    @unlink($directory.'/'.$entry);
+                }
+            }
+
+            if (@rmdir($directory)) {
+                return;
+            }
+
+            Sleep::for(500)->milliseconds();
         }
 
-        if (is_dir($directory)) {
-            rmdir($directory);
-        }
+        Log::warning('Kopia zapasowa: nie udało się usunąć katalogu roboczego, zostanie posprzątany przy następnym biegu.', [
+            'katalog' => $directory,
+            'zawartosc' => array_values(array_diff(scandir($directory) ?: [], ['.', '..'])),
+        ]);
     }
 
     private function humanSize(int $bytes): string

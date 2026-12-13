@@ -6,7 +6,10 @@ use App\Models\PlatformSetting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Sleep;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -40,13 +43,9 @@ class BackupRunTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (glob($this->path.'/*') ?: [] as $file) {
-            is_dir($file) ? array_map('unlink', glob($file.'/*') ?: []) && rmdir($file) : unlink($file);
-        }
-
-        if (is_dir($this->path)) {
-            rmdir($this->path);
-        }
+        // Rekurencyjnie i z plikami z kropką — testy NFS zostawiają `.tmp-*`
+        // z podkatalogami, których `glob('*')` by nie zobaczył.
+        File::deleteDirectory($this->path);
 
         parent::tearDown();
     }
@@ -110,6 +109,73 @@ class BackupRunTest extends TestCase
         $this->artisan('backup:run')->assertSuccessful();
 
         // Ani zrzutu, ani pliku z hasłem nie wolno zostawić obok archiwum.
+        $this->assertSame([], glob($this->path.'/.tmp-*') ?: []);
+    }
+
+    public function test_hidden_files_in_workspace_are_removed_too(): void
+    {
+        // `glob('*')` pomija pliki z kropką; dawne sprzątanie ich nie widziało
+        // i `rmdir` trafiał na niepusty katalog.
+        Carbon::setTestNow('2026-08-12 03:00:00');
+        $workspace = $this->path.'/.tmp-2026-08-12_030000';
+        $archive = $this->path.'/kramio-2026-08-12_030000.tar.gz';
+
+        Process::fake(function () use ($workspace, $archive) {
+            file_put_contents($workspace.'/.ukryty', 'x');
+            file_put_contents($archive, 'archiwum testowe');
+
+            return Process::result('');
+        });
+
+        $this->artisan('backup:run')->assertSuccessful();
+
+        $this->assertDirectoryDoesNotExist($workspace);
+    }
+
+    public function test_workspace_that_cannot_be_removed_does_not_break_the_backup(): void
+    {
+        // INCYDENT 12.12.2026: katalog kopii stoi na NFS. Skasowany, a wciąż
+        // otwarty plik zostaje chwilę jako `.nfsXXXX`, `rmdir` dostawał
+        // „Directory not empty" i wyjątek przerywał GOTOWĄ kopię: bez praw 600,
+        // bez daty dla strażnika, bez retencji. Rano strażnik bił na alarm.
+        // Tu blokadę udaje podkatalog, którego sprzątanie nie rusza.
+        Sleep::fake();
+        Log::spy();
+
+        Carbon::setTestNow('2026-08-12 03:00:00');
+        $workspace = $this->path.'/.tmp-2026-08-12_030000';
+        $archive = $this->path.'/kramio-2026-08-12_030000.tar.gz';
+
+        Process::fake(function () use ($workspace, $archive) {
+            @mkdir($workspace.'/.nfs000000000001', 0700);
+            file_put_contents($archive, 'archiwum testowe');
+
+            return Process::result('');
+        });
+
+        $this->artisan('backup:run')->assertSuccessful();
+
+        $this->assertSame('0600', substr(sprintf('%o', fileperms($archive)), -4));
+        $this->assertTrue(PlatformSetting::lastBackupAt()->equalTo(Carbon::now()));
+
+        // Zrzut i plik z hasłem i tak muszą zniknąć — zostaje sam pusty szkielet.
+        $this->assertFileDoesNotExist($workspace.'/baza.sql');
+        $this->assertFileDoesNotExist($workspace.'/mysql.cnf');
+
+        Log::shouldHaveReceived('warning')->once();
+    }
+
+    public function test_stale_workspaces_from_earlier_runs_are_swept(): void
+    {
+        $stale = $this->path.'/.tmp-2026-08-11_150000';
+        mkdir($stale, 0700, true);
+        file_put_contents($stale.'/.nfs000000000002', 'x');
+
+        Carbon::setTestNow('2026-08-12 03:00:00');
+        $this->fakeTooling($this->path.'/kramio-2026-08-12_030000.tar.gz');
+
+        $this->artisan('backup:run')->assertSuccessful();
+
         $this->assertSame([], glob($this->path.'/.tmp-*') ?: []);
     }
 
