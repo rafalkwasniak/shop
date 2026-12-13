@@ -51,3 +51,5 @@ Kopia leci **dwa razy na dobę: 04:00 i 16:00** — okno utraty danych spada z ~
 `BACKUP_DAILY_AT` przyjmuje listę godzin po przecinku.
 
 **Etap 2 (kopia poza serwerem) — Rafał odłożył 17.08 do czasu pierwszych klientów.** Świadoma decyzja, nie zaległość; dziś wszystko leży na jednym dysku.
+
+**2026-12-13 — `~/backups` jest już na NFS, nie na dysku serwera.** `/proc/mounts`: `hoth.hostido.net.pl:/nfs/sedna/host473413/backups` → `/home/host473413/backups` (nfs4, limit ~50 GB). Ktoś to podpiął około 12.12; **Rafał tego NIE robił i nie wie, kto** (może hosting). Skutek: 12.12 16:00 i 13.12 04:00 `backup:run` padł na `rmdir … Directory not empty` (ukryte `.nfsXXXX` po skasowanym, jeszcze otwartym pliku), archiwa powstały, ale bez daty dla strażnika → alarm 09:00. Poprawione w `BackupRun::removeDirectory()` (`scandir` z ukrytymi, ponowne próby, ostrzeżenie zamiast wyjątku, sprzątanie starych `.tmp-*` na starcie). **Nie zakładać, że to już „Etap 2”**: nie wiadomo, czy ten udział fizycznie leży poza maszyną z bazą i czy ktoś go nie odepnie. Do potwierdzenia u hostingu.

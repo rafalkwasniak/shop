@@ -5,8 +5,11 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 85301e1d-9f9e-4502-a6f9-d1381d0aa86c
-  modified: 2026-09-01T12:22:30.291Z
+  modified: 2026-12-03T16:37:18.719Z
 ---
+
+> ## STAN 2026-12-03: SPRZEDAŻ NIE DOSZŁA — INSTALACJA WYŁĄCZONA
+> Rafał: „nie udało się na tę chwilę sprzedać". `magellan.kwasniak.org` w trybie serwisowym (`artisan down --secret`, plik `storage/framework/down`) → 503 na wszystkim; harmonogram pomija wszystkie zadania (brak `evenInMaintenanceMode`), więc maile/kolejka/InPost stoją. Kod, baza i wpis crona NIETKNIĘTE. Powrót: `/opt/alt/php85/usr/bin/php artisan up` w tamtym katalogu.
 
 **To NIE jest część roadmapy Kramio.** Osobny klient, osobne pieniądze. Nie dopisywać do zaległości Kramio.
 
